@@ -1,2 +1,2 @@
-- With Penchant installed, the Booksmith Blackworm and One Step at a Time advancements are replaced with Practice Makes Perfect (Level up an enchantment by using the enchanted item), as their original requirements can't be completed with Penchant.
-- Fixed a crash when adding additional XP bottle or enchanted book loot to a loot table without any pools.
+- Added JEI support for portable item repair recipes.
+- Fixed the portable item repair recipe sharing crafting state between the server and the client in singleplayer.

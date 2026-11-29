@@ -21,6 +21,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,60 +29,89 @@ import java.util.Optional;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
 //?} else {
 /*import net.minecraft.core.HolderLookup;
-import net.minecraft.world.item.crafting.CraftingBookCategory;import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
 *///?}
 
 public class PortableItemRepairRecipe extends CustomRecipe {
 
     //? >=26.1 {
-	private static final PortableItemRepairRecipe INSTANCE = new PortableItemRepairRecipe();
+	public static final PortableItemRepairRecipe INSTANCE = new PortableItemRepairRecipe();
 	public static final MapCodec<PortableItemRepairRecipe> MAP_CODEC = MapCodec.unit(INSTANCE);
 	public static final StreamCodec<RegistryFriendlyByteBuf, PortableItemRepairRecipe> STREAM_CODEC = StreamCodec.unit(INSTANCE);
+
+	private final List<ItemStack> exampleInputs;
+	private final ItemStack exampleOutput;
+
+	private PortableItemRepairRecipe() {
+		this(List.of(), ItemStack.EMPTY);
+	}
+
+	private PortableItemRepairRecipe(List<ItemStack> exampleInputs, ItemStack exampleOutput) {
+		this.exampleInputs = exampleInputs.stream().map(ItemStack::copy).toList();
+		this.exampleOutput = exampleOutput.copy();
+	}
+
+	public static @Nullable PortableItemRepairRecipe example(List<ItemStack> inputs, Level level) {
+		ItemStack output = RecipeExamples.craft(INSTANCE, inputs, level);
+		return output == null ? null : new PortableItemRepairRecipe(inputs, output);
+	}
+
+	public ItemStack exampleOutput() {
+		return exampleOutput.copy();
+	}
+
+	@Override
+	public @NotNull List<RecipeDisplay> display() {
+		return exampleOutput.isEmpty() ? super.display() : RecipeExamples.display(exampleInputs, exampleOutput);
+	}
+
+	@Override
+	public boolean isSpecial() {
+		return exampleOutput.isEmpty();
+	}
     //?} else {
     /*public PortableItemRepairRecipe() {
         super(CraftingBookCategory.MISC);
     }
     *///?}
 
-    private ItemStack itemToRepair;
-    private ItemStack repairMaterial;
-    private List<ItemStack> repairableItems;
-    private int unitCost;
-    private int flintCount = 0;
-    private RandomSource random;
+    private record RepairPlan(ItemStack itemToRepair, ItemStack repairMaterial, List<ItemStack> repairableItems, int unitCost) {}
 
     @Override
     public boolean matches(@NotNull CraftingInput input, @NotNull Level level) {
-        random = level.getRandom();
+        return plan(input) != null;
+    }
+
+    private static @Nullable RepairPlan plan(CraftingInput input) {
         List<ItemStack> whetstones = input.items().stream().filter(itemStack -> itemStack.is(ModItems.WHETSTONE)).toList();
         List<ItemStack> flint = input.items().stream().filter(itemStack -> itemStack.is(Items.FLINT)).toList();
         if ((whetstones.isEmpty() ^ flint.isEmpty()) && input.ingredientCount() <= 3) {
             if (whetstones.size() == 1) {
                 ItemStack whetstone = whetstones.getFirst();
-                repairableItems = input.items().stream().filter(itemStack ->
+                List<ItemStack> repairableItems = input.items().stream().filter(itemStack ->
                         itemStack.isDamageableItem() && !itemStack.is(ModItems.WHETSTONE)).toList();
                 if (!repairableItems.isEmpty()) {
-                    itemToRepair = repairableItems.getFirst();
+                    ItemStack itemToRepair = repairableItems.getFirst();
                     if (itemToRepair.isDamaged() && canWhetstoneRepair(whetstone, itemToRepair)) {
-                        return processRepair(input);
+                        return processRepair(input, itemToRepair, repairableItems, 0);
                     }
                 }
             } else if (flint.size() == 1) {
-                flintCount = flint.getFirst().getCount();
-                repairableItems = input.items().stream().filter(itemStack ->
+                int flintCount = flint.getFirst().getCount();
+                List<ItemStack> repairableItems = input.items().stream().filter(itemStack ->
                         itemStack.isDamageableItem() && !itemStack.is(Items.FLINT)).toList();
                 if (!repairableItems.isEmpty()) {
-                    itemToRepair = repairableItems.getFirst();
+                    ItemStack itemToRepair = repairableItems.getFirst();
                     if (itemToRepair.isDamaged() && !itemToRepair.isEnchanted()) {
-                        return processRepair(input);
+                        return processRepair(input, itemToRepair, repairableItems, flintCount);
                     }
                 }
-				flintCount = 0;
             }
         }
-        return false;
+        return null;
     }
 
     public static boolean canWhetstoneRepair(ItemStack whetstone, ItemStack item) {
@@ -91,11 +121,11 @@ public class PortableItemRepairRecipe extends CustomRecipe {
     }
 
     @SuppressWarnings("DataFlowIssue")
-    private boolean processRepair(CraftingInput input) {
-        unitCost = ModUtil.determineUnitCost(itemToRepair);
+    private static @Nullable RepairPlan processRepair(CraftingInput input, ItemStack itemToRepair, List<ItemStack> repairableItems, int flintCount) {
+        int unitCost = ModUtil.determineUnitCost(itemToRepair);
         int damageRepairedPerUnit = Mth.ceil((float) itemToRepair.getMaxDamage() / unitCost);
         int unitsToMaxRepair = itemToRepair.getDamageValue() / damageRepairedPerUnit;
-        repairMaterial = input.items().stream().filter(itemStack ->
+        ItemStack repairMaterial = input.items().stream().filter(itemStack ->
                 ModUtil.isValidRepairItem(itemToRepair, itemStack)
         ).findFirst().orElse(ItemStack.EMPTY);
         boolean flintMaterialValid = false;
@@ -117,16 +147,17 @@ public class PortableItemRepairRecipe extends CustomRecipe {
 				SSO.LOGGER.warn("Unable to load flint material whitelist entry {}, skipping: {}", s, t.getMessage());
 			}
 		}
-		boolean bl = !repairMaterial.isEmpty() && ModUtil.count(repairMaterial) <= unitsToMaxRepair + 1 && (flintCount == 0 || (flintMaterialValid && flintCount >= ModUtil.count(repairMaterial)));
-		flintCount = 0;
-        return bl;
+		boolean valid = !repairMaterial.isEmpty() && ModUtil.count(repairMaterial) <= unitsToMaxRepair + 1 && (flintCount == 0 || (flintMaterialValid && flintCount >= ModUtil.count(repairMaterial)));
+        return valid ? new RepairPlan(itemToRepair, repairMaterial, repairableItems, unitCost) : null;
     }
 
     @Override
     public @NotNull ItemStack assemble(@NotNull CraftingInput input/*? <26.1 {*//*, @Nullable HolderLookup.Provider registries*//*?}*/) {
-        ItemStack outputItem = itemToRepair.copy();
+        RepairPlan plan = plan(input);
+        if (plan == null) return ItemStack.EMPTY;
+        ItemStack outputItem = plan.itemToRepair().copy();
         outputItem.setDamageValue(
-                outputItem.getDamageValue() - (Mth.ceil((float) outputItem.getMaxDamage() / unitCost) * ModUtil.count(repairMaterial))
+                outputItem.getDamageValue() - (Mth.ceil((float) outputItem.getMaxDamage() / plan.unitCost()) * ModUtil.count(plan.repairMaterial()))
         );
         outputItem.set(ModDataComponents.REPAIR_COUNT, outputItem.getOrDefault(ModDataComponents.REPAIR_COUNT, 0) + 1);
         return outputItem;
@@ -134,8 +165,13 @@ public class PortableItemRepairRecipe extends CustomRecipe {
 
     @Override
     public @NotNull NonNullList<ItemStack> getRemainingItems(@NotNull CraftingInput input) {
-        List<ItemStack> otherGear = repairableItems.subList(1, repairableItems.size());
+        RepairPlan plan = plan(input);
         NonNullList<ItemStack> remainingItems = NonNullList.withSize(input.size(), ItemStack.EMPTY);
+        if (plan == null) return remainingItems;
+        ItemStack repairMaterial = plan.repairMaterial();
+        List<ItemStack> repairableItems = plan.repairableItems();
+        List<ItemStack> otherGear = repairableItems.subList(1, repairableItems.size());
+        RandomSource random = RandomSource.create();
 		int count = ModUtil.count(repairMaterial);
         for (int i = 0; i < remainingItems.size(); i++) {
             ItemStack itemStack = input.getItem(i);

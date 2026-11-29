@@ -152,7 +152,11 @@ public class ModUtil {
 			);
 			ItemStackWithSlot material = ModUtil.findItemOnPlayer(player, itemStack -> ModUtil.isValidRepairItem(target, itemStack));
 			if (!whetstone.stack().isEmpty() && !material.stack().isEmpty()) {
-				PortableItemRepairRecipe recipe = new PortableItemRepairRecipe();
+				//? >=26.1 {
+				PortableItemRepairRecipe recipe = PortableItemRepairRecipe.INSTANCE;
+				//?} else {
+				/*PortableItemRepairRecipe recipe = new PortableItemRepairRecipe();
+				*///?}
 				CraftingInput input = CraftingInput.of(2, 2, List.of(target, whetstone.stack(), new ItemStack(material.stack().getItem(), 1), ItemStack.EMPTY));
 				if (recipe.matches(input, level)) {
 					if (level.isClientSide()) {
