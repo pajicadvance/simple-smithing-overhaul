@@ -1,2 +1,4 @@
-- Added JEI support for portable item repair recipes.
-- Fixed the portable item repair recipe sharing crafting state between the server and the client in singleplayer.
+- Enchanted book loot tweaks are no longer disabled when Penchant is installed.
+- Reworked the default additional enchanted book loot locations: lower chances in common structures, higher chances in late game structures.
+- Additional enchanted book loot now rolls the chance once per count instead of duplicating the same book.
+- Updated the default additional experience bottle loot locations.

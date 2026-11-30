@@ -80,7 +80,7 @@ public class DataPatches {
 			);
 		}
 
-		if (!CompatFlags.PENCHANT_LOADED && SSO.CONFIG.enchantedBookLootTweaks.additionalChestLoot.get()) {
+		if (SSO.CONFIG.enchantedBookLootTweaks.additionalChestLoot.get()) {
 			SSO.CONFIG.enchantedBookLootTweaks.bookLootLocations.forEach((location, values) -> {
 				JsonElement pool = SINGLE_ITEM_CHANCE_POOL.deepCopy();
                 JsonObject obj = pool.getAsJsonObject().getAsJsonArray("entries").get(0).getAsJsonObject();
@@ -92,13 +92,7 @@ public class DataPatches {
                 obj3.addProperty("type", "minecraft:enchant_randomly");
                 obj3.addProperty("options", "#minecraft:on_random_loot");
                 arr.add(obj3);
-                if (values.getCount() > 1) {
-                    JsonObject obj2 = new JsonObject();
-                    //~ if >=26.3 'function' -> 'type'
-                    obj2.addProperty("type", "minecraft:set_count");
-                    obj2.addProperty("count", values.getCount());
-                    arr.add(obj2);
-                }
+                pool.getAsJsonObject().addProperty("rolls", values.getCount());
                 //~ if >=26.3 'functions' -> 'modifier'
                 obj.add("modifier", arr);
                 JsonObject obj1 = pool.getAsJsonObject().getAsJsonArray("entries").get(1).getAsJsonObject();

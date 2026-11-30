@@ -106,7 +106,7 @@
   "simple_smithing_overhaul.config-v2.enchantedBookLootTweaks.weightedLevels.desc": "Makes low level enchanted books much more common compared to high level enchanted books",
   "simple_smithing_overhaul.config-v2.enchantedBookLootTweaks.additionalChestLoot": "Additional chest loot",
   "simple_smithing_overhaul.config-v2.enchantedBookLootTweaks.bookLootLocations": "Loot locations",
-  "simple_smithing_overhaul.config-v2.enchantedBookLootTweaks.bookLootLocations.desc": "Left value: The loot table where the enchanted book is going to spawn\nRight value: The chance for the enchanted book to spawn, and how many of it will spawn",
+  "simple_smithing_overhaul.config-v2.enchantedBookLootTweaks.bookLootLocations.desc": "Left value: The loot table where the enchanted book is going to spawn\nRight value: The chance for an enchanted book to spawn, and how many times that chance is rolled",
 
   "simple_smithing_overhaul.config-v2.improvedExperienceBottle": "Improved experience bottle",
   "simple_smithing_overhaul.config-v2.improvedExperienceBottle.modifyXpReward": "Modify XP reward",
@@ -129,7 +129,7 @@
 
   "simple_smithing_overhaul.config-v2.modIntegration": "Mod integration",
   "simple_smithing_overhaul.config-v2.modIntegration.penchant": "Penchant",
-  "simple_smithing_overhaul.config-v2.modIntegration.penchant.desc": "Disables the following features in Simple Smithing Overhaul:\n- Enchantment upgrading\n- Enchanted book loot tweaks\nChanges the following in Penchant:\n- Allows adding enchantments to whetstones in the enchanting table\n- Disables the Durability Rework feature by default\n- Enables the Reduced Curses feature by default",
+  "simple_smithing_overhaul.config-v2.modIntegration.penchant.desc": "Disables enchantment upgrading in Simple Smithing Overhaul.\nChanges the following in Penchant:\n- Allows adding enchantments to whetstones in the enchanting table\n- Disables the Durability Rework feature by default\n- Enables the Reduced Curses feature by default",
 
   "simple_smithing_overhaul.config-v2.chance": "Spawn chance (%)",
   "simple_smithing_overhaul.config-v2.count": "Item count",

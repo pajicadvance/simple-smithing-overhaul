@@ -113,9 +113,7 @@ However:
 Integrations are automatically enabled for each supported mod when installed alongside Simple Smithing Overhaul and can be disabled in the config if desired.
 
 ### [Penchant](https://modrinth.com/mod/penchant)
-- Disables the following features in Simple Smithing Overhaul:
-    - Enchantment upgrading
-    - Enchanted book loot tweaks
+- Disables enchantment upgrading in Simple Smithing Overhaul.
 - Changes the following in Penchant:
     - Allows adding enchantments to whetstones in the enchanting table
     - Disables the Durability Rework feature by default
