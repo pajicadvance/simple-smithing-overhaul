@@ -1,4 +1,1 @@
-- Enchanted book loot tweaks are no longer disabled when Penchant is installed.
-- Reworked the default additional enchanted book loot locations: lower chances in common structures, higher chances in late game structures.
-- Additional enchanted book loot now rolls the chance once per count instead of duplicating the same book.
-- Updated the default additional experience bottle loot locations.
+- Fixed the experience bottle rename and Mending description packs being overridden by other mods regardless of pack order.
