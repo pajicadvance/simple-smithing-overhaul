@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.sugar.Local;
+import me.pajic.simple_smithing_overhaul.SSO;
 import me.pajic.simple_smithing_overhaul.blocks.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
@@ -48,7 +49,7 @@ public abstract class AnvilBlockMixin extends FallingBlock {
             at = @At("RETURN")
     )
     private static BlockState brokenState(BlockState original, @Local(argsOnly = true) BlockState blockState) {
-        return original == null ? ModBlocks.BROKEN_ANVIL.defaultBlockState().setValue(FACING, blockState.getValue(FACING)) : original;
+        return original == null && SSO.CONFIG.anvilImprovements.brokenAnvilState.get() ? ModBlocks.BROKEN_ANVIL.defaultBlockState().setValue(FACING, blockState.getValue(FACING)) : original;
     }
 
     @WrapMethod(method = "useWithoutItem")
@@ -61,7 +62,7 @@ public abstract class AnvilBlockMixin extends FallingBlock {
     protected @NotNull InteractionResult useItemOn(
             ItemStack stack, @NotNull BlockState state, @NotNull  Level level, @NotNull BlockPos pos, @NotNull Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hitResult
     ) {
-        if (stack.is(Items.IRON_BLOCK) && !state.is(Blocks.ANVIL)) {
+        if (SSO.CONFIG.anvilImprovements.ironBlockAnvilRepair.get() && stack.is(Items.IRON_BLOCK) && !state.is(Blocks.ANVIL)) {
             BlockState updatedState;
             if (state.is(ModBlocks.BROKEN_ANVIL)) {
                 updatedState = Blocks.DAMAGED_ANVIL.defaultBlockState().setValue(FACING, state.getValue(FACING));
@@ -69,7 +70,11 @@ public abstract class AnvilBlockMixin extends FallingBlock {
                     Blocks.CHIPPED_ANVIL.defaultBlockState().setValue(FACING, state.getValue(FACING)) :
                     Blocks.ANVIL.defaultBlockState().setValue(FACING, state.getValue(FACING));
             level.setBlock(pos, updatedState, 2);
-            level.playSound(null, pos, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.1F + 0.9F);
+            //? >=26.4-alpha {
+            SoundEvents.ANVIL.placeSound().ifPresent(sound -> level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, sound, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.1F + 0.9F));
+            //?} else {
+            /*level.playSound(null, pos, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.1F + 0.9F);
+            *///?}
             stack.shrink(1);
             //~ if <26.1 'InteractionResult' -> 'ItemInteractionResult'
             return InteractionResult.SUCCESS;

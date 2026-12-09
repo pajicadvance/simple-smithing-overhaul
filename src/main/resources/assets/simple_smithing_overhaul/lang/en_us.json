@@ -96,6 +96,10 @@
   "simple_smithing_overhaul.config-v2.anvilImprovements.noPriorWorkCost": "Disable prior work cost",
   "simple_smithing_overhaul.config-v2.anvilImprovements.freeRenames": "No XP cost for renaming",
   "simple_smithing_overhaul.config-v2.anvilImprovements.noTooExpensive": "Ignore \"Too Expensive\"",
+  "simple_smithing_overhaul.config-v2.anvilImprovements.brokenAnvilState": "Broken anvil state",
+  "simple_smithing_overhaul.config-v2.anvilImprovements.brokenAnvilState.desc": "Damaged anvils turn into broken anvils instead of being destroyed. Broken anvils can't be used until repaired.",
+  "simple_smithing_overhaul.config-v2.anvilImprovements.ironBlockAnvilRepair": "Repair anvils with iron blocks",
+  "simple_smithing_overhaul.config-v2.anvilImprovements.ironBlockAnvilRepair.desc": "Allow repairing anvils by one damage stage by using an iron block on them.",
 
   "simple_smithing_overhaul.config-v2.grindstoneImprovements": "Grindstone improvements",
   "simple_smithing_overhaul.config-v2.grindstoneImprovements.repairCostReductionRecipe": "Halve item repair cost with netherite scrap",

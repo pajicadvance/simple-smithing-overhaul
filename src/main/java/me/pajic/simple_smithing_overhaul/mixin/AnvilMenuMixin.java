@@ -160,7 +160,8 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
             //method = "createResultInternal",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/util/Mth;clamp(JJJ)J"
+                    //~ if >=26.4-alpha 'Lnet/minecraft/util/Mth;clamp(JJJ)J' -> 'Ljava/lang/Math;clamp(JII)I'
+                    target = "Ljava/lang/Math;clamp(JII)I"
             ),
             index = 0
     )

@@ -156,6 +156,8 @@ public class ModConfig extends Config {
         public ValidatedBoolean noPriorWorkCost = new ValidatedBoolean(false);
         public ValidatedBoolean freeRenames = new ValidatedBoolean();
         public ValidatedBoolean noTooExpensive = new ValidatedBoolean();
+        public ValidatedBoolean brokenAnvilState = new ValidatedBoolean();
+        public ValidatedBoolean ironBlockAnvilRepair = new ValidatedBoolean();
     }
 
     public static class GrindstoneImprovements extends ConfigSection {

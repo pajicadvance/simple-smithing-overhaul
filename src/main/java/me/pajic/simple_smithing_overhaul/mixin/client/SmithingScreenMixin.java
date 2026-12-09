@@ -26,10 +26,15 @@ public abstract class SmithingScreenMixin extends ItemCombinerScreen<SmithingMen
     }
 
     @SuppressWarnings({"DataFlowIssue", "ConstantValue"})
-    //~ if <26.1 'extractLabels' -> 'renderLabels'
+    //? >=26.4-alpha {
+    @Override protected void extractLabels(@NotNull GuiGraphicsExtractor graphics) {
+		super.extractLabels(graphics);
+    //?} else {
+    /*//~ if <26.1 'extractLabels' -> 'renderLabels'
 	@Override protected void extractLabels(@NotNull GuiGraphicsExtractor graphics, int xm, int ym) {
         //~ if <26.1 'extractLabels' -> 'renderLabels'
 		super.extractLabels(graphics, xm, ym);
+    *///?}
 		if (
 				ModUtil.enchantmentUpgradingEnabled() &&
 				SSO.CONFIG.enchantmentUpgrading.upgradingHasExperienceCost.get() &&
