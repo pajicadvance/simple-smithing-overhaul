@@ -1,4 +1,4 @@
-package me.pajic.simple_smithing_overhaul.compat;
+package me.pajic.simple_smithing_overhaul.compat.penchant;
 
 //? fabric && >=26.1 {
 
@@ -9,6 +9,8 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
 public class PenchantCompat {
 	public static void init() {
+		PenchantProgress.init();
+		PenchantLootBooks.init();
 		CanEnchantCallback.ITEM.register((stack, _) -> {
 			if (stack.is(ModItems.WHETSTONE)) return TriState.TRUE;
 			return TriState.DEFAULT;

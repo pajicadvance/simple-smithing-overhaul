@@ -18,6 +18,10 @@ public class SSO {
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     public static ModConfig CONFIG = ConfigApiJava.registerAndLoadConfig(ModConfig::new);
 
+    static {
+        if (CONFIG.modIntegration.penchant.adaptTierXpCostsToTaxFreeLevels()) CONFIG.save();
+    }
+
     public static void onInitialize() {
         MixsonHelper.setDebugFlags();
         DataPatches.init();

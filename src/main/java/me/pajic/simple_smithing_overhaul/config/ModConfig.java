@@ -20,6 +20,7 @@ import me.fzzyhmstrs.fzzy_config.validation.misc.ValidatedString;
 import me.fzzyhmstrs.fzzy_config.validation.number.ValidatedFloat;
 import me.fzzyhmstrs.fzzy_config.validation.number.ValidatedInt;
 import me.pajic.simple_smithing_overhaul.SSO;
+import me.pajic.simple_smithing_overhaul.platform.MultiLoaderUtil;
 import me.pajic.simple_smithing_overhaul.util.ChanceAndCount;
 import me.pajic.simple_smithing_overhaul.util.ClientCallbacks;
 import me.pajic.simple_smithing_overhaul.util.ModClientUtil;
@@ -28,6 +29,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 @Version(version = 2)
@@ -291,7 +294,67 @@ public class ModConfig extends Config {
     }
 
 	public static class ModIntegration extends ConfigSection {
-		public ValidatedBoolean penchant = new ValidatedBoolean();
+		public Penchant penchant = new Penchant();
+	}
+
+	public static class Penchant extends ConfigSection {
+		@RequiresAction(action = Action.RESTART)
+		public ValidatedBoolean enableIntegration = new ValidatedBoolean();
+		public ValidatedBoolean enableEnchantmentTiers = new ValidatedBoolean(true);
+		public ValidatedList<Integer> tierXpCosts = new ValidatedInt(0, Integer.MAX_VALUE, 0)
+                .toList(TAX_FREE_LEVELS_LOADED ? TFL_TIER_XP_COSTS : VANILLA_TIER_XP_COSTS);
+		public ValidatedList<Integer> tierBookRequirements = new ValidatedInt(0, Integer.MAX_VALUE, 0)
+                .toList(0, 3, 8, 13, 18);
+		@SuppressWarnings({"unchecked", "rawtypes"})
+		public ValidatedMap<Identifier, Integer> enchantmentTiers = (new ValidatedMap.Builder())
+				.keyHandler(new ValidatedIdentifier(Identifier.withDefaultNamespace("efficiency")))
+				.valueHandler(new ValidatedInt(1, Integer.MAX_VALUE, 1))
+				.defaults(vanillaEnchantmentTiers())
+				.build();
+		public ValidatedBoolean countUniqueEnchantedBooks = new ValidatedBoolean(true);
+		public ValidatedBoolean levelUpsRequireXp = new ValidatedBoolean(true);
+		public ValidatedBoolean progressOnHostileKill = new ValidatedBoolean(true);
+		@RequiresAction(action = Action.RESTART)
+		public ValidatedBoolean overrideProgressCostFactors = new ValidatedBoolean(true);
+		@RequiresAction(action = Action.RESTART)
+		public ValidatedInt progressCostFactor = new ValidatedInt(16, Integer.MAX_VALUE, 1);
+		@RequiresAction(action = Action.RESTART)
+		public ValidatedInt armorProgressCostFactor = new ValidatedInt(32, Integer.MAX_VALUE, 1);
+		public ValidatedBoolean replaceDisabledLootBooks = new ValidatedBoolean(true);
+
+		public boolean adaptTierXpCostsToTaxFreeLevels() {
+			List<Integer> otherDefaults = TAX_FREE_LEVELS_LOADED ? VANILLA_TIER_XP_COSTS : TFL_TIER_XP_COSTS;
+			if (!tierXpCosts.get().equals(otherDefaults)) return false;
+			tierXpCosts.validateAndSet(TAX_FREE_LEVELS_LOADED ? TFL_TIER_XP_COSTS : VANILLA_TIER_XP_COSTS);
+			return true;
+		}
+	}
+
+	private static final boolean TAX_FREE_LEVELS_LOADED = MultiLoaderUtil.INSTANCE.isModLoaded("taxfreelevels");
+	private static final List<Integer> VANILLA_TIER_XP_COSTS = List.of(3, 5, 8, 11, 15);
+	private static final List<Integer> TFL_TIER_XP_COSTS = List.of(4, 7, 10, 14, 18);
+
+	private static Map<Identifier, Integer> vanillaEnchantmentTiers() {
+		Map<Identifier, Integer> tiers = new LinkedHashMap<>();
+		List<List<String>> enchantmentsByTier = List.of(
+				List.of("efficiency", "knockback", "punch", "binding_curse", "vanishing_curse"),
+				List.of(
+						"protection", "fire_protection", "projectile_protection", "blast_protection",
+						"feather_falling", "respiration", "aqua_affinity", "smite", "bane_of_arthropods",
+						"flame", "lure", "mending", "unbreaking"
+				),
+				List.of(
+						"sharpness", "sweeping_edge", "fire_aspect", "lunge", "power", "piercing",
+						"quick_charge", "loyalty", "impaling", "silk_touch", "fortune", "looting",
+						"luck_of_the_sea", "depth_strider", "frost_walker", "thorns", "infinity"
+				),
+				List.of("soul_speed", "multishot", "riptide", "channeling", "density", "breach"),
+				List.of("swift_sneak", "wind_burst")
+		);
+		for (int i = 0; i < enchantmentsByTier.size(); i++) {
+			for (String enchantment : enchantmentsByTier.get(i)) tiers.put(Identifier.withDefaultNamespace(enchantment), i + 1);
+		}
+		return tiers;
 	}
 
     public static class Armor extends ConfigSection {

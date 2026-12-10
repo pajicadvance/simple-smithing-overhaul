@@ -1,3 +1,1 @@
-- Added Fabric 26.4 version.
-- Added "Broken anvil state" option that allows turning off the feature that makes damaged anvils turn into broken anvils instead of being destroyed.
-- Added "Repair anvils with iron blocks" option that allows turning off the feature that allows repairing anvils by one damage stage by using an iron block on them.
+- Updated Penchant mod integration with new features and rebalancing, see the mod description for details.

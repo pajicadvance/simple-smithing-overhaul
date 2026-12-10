@@ -17,7 +17,7 @@ public class PenchantModulesMixin {
 
 	@WrapMethod(method = "registerPack(Lnet/minecraft/resources/Identifier;Lnet/fabricmc/fabric/api/resource/v1/pack/PackActivationType;)V")
     private static void controlPackActivationType(Identifier id, PackActivationType activationType, Operation<Void> original) {
-		if (SSO.CONFIG.modIntegration.penchant.get()) {
+		if (SSO.CONFIG.modIntegration.penchant.enableIntegration.get()) {
 			if (id.equals(PenchantModules.DURABILITY_REWORK)) original.call(id, PackActivationType.NORMAL);
 			else original.call(id, activationType);
 		}

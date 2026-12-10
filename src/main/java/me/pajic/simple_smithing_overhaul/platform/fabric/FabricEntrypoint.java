@@ -27,16 +27,16 @@ import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Items;
 
 //? >=26.1 {
-import me.pajic.simple_smithing_overhaul.compat.PenchantCompat;
+import me.pajic.simple_smithing_overhaul.compat.penchant.PenchantCompat;
 import me.pajic.simple_smithing_overhaul.util.CompatFlags;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 //?} else {
 /*import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 *///?}
 

@@ -1,4 +1,4 @@
-package me.pajic.simple_smithing_overhaul.compat.jei;
+package me.pajic.simple_smithing_overhaul.compat;
 
 import dev.kikugie.fletching_table.annotation.fabric.Entrypoint;
 import me.pajic.simple_smithing_overhaul.SSO;
@@ -35,7 +35,7 @@ import net.minecraft.world.item.crafting.ShapelessRecipe;
 
 @JeiPlugin
 @Entrypoint("jei_mod_plugin")
-public class SSOJeiPlugin implements IModPlugin {
+public class JEICompat implements IModPlugin {
 
     @Override
     public @NotNull Identifier getPluginUid() {

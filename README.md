@@ -1,4 +1,4 @@
-# Simple Smithing Overhaul
+# Simple Smithing Overhaul (SSO)
 
 Smithing in Minecraft is incredibly stingy. The excessively high cost of managing gear deters players from ever interacting with the mechanic and steers them towards relying exclusively on Mending for item repair. This mod opens up new ways to upgrade and maintain your gear by **improving the usability of vanilla smithing mechanics, introducing new smithing templates, and rebalancing enchantment sources**. The goal is to ease up the harsh costs and restrictions of smithing mechanics and make those mechanics more important for obtaining enchanted gear instead of solely relying on the enchanting table, looted items and villager trades, in turn making them more rewarding.
 
@@ -11,9 +11,9 @@ The mod implements a **vanilla styled smithing advancement tree**, with 11 advan
 Many aspects of the mod are configurable. The mod description below reflects the default settings, so take a look at the configuration screen if you don't like something.
 
 **Highly recommended mods**
-- [**Tax Free Levels**](https://modrinth.com/mod/tax-free-levels): Fully compatible with Simple Smithing Overhaul and greatly complements its changes.
-- [**Item Descriptions**](https://modrinth.com/mod/item-descriptions): Simple Smithing Overhaul provides descriptions for the items it adds using this mod.
-- [**Penchant**](https://modrinth.com/mod/penchant): Unique enchanting rework, Simple Smithing Overhaul has integration for it, details at the bottom of the mod description.
+- [**Tax Free Levels**](https://modrinth.com/mod/tax-free-levels): Fully compatible with SSO and greatly complements its changes.
+- [**Item Descriptions**](https://modrinth.com/mod/item-descriptions): SSO provides descriptions for the items it adds using this mod.
+- [**Penchant**](https://modrinth.com/mod/penchant): Unique enchanting rework built around the idea of leveling up enchantments through usage. SSO has integration for it and rebalances parts of the mod, details at the bottom of the mod description.
 
 # Features
 
@@ -110,10 +110,22 @@ However:
 
 # Mod Integration
 
-Integrations are automatically enabled for each supported mod when installed alongside Simple Smithing Overhaul and can be disabled in the config if desired.
+Integrations are automatically enabled for each supported mod when installed alongside SSO and can be disabled in the config if desired.
 
 ### [Penchant](https://modrinth.com/mod/penchant)
-- Disables enchantment upgrading in Simple Smithing Overhaul.
-- Changes the following in Penchant:
-    - Allows adding enchantments to whetstones in the enchanting table
-    - Disables the Durability Rework feature by default
+
+SSO rebalances some parts of Penchant to better fit SSO's mechanics. Experience and enchanted books are far more abundant with SSO, which trivializes progression with Penchant. Tying enchantment level-up costs to durability also no longer makes sense - your items simply don't break with SSO's generous repair mechanics and destruction prevention, which lets you max out enchantments on lower tier items super easily.
+
+Most of these changes are configurable and can be tuned in the "Mod Integration" → "Penchant" config section. Tuning the values is recommended if your modpack adds many new enchantments.
+
+- Disables enchantment upgrading in SSO
+- Allows adding enchantments to whetstones in the enchanting table
+- Disables the Durability Rework feature by default
+- Rebalances XP costs and book requirements for enchantments
+- The enchanting table only counts unique enchanted books towards the book requirement
+- Rebalances enchantment level-up requirements
+- Enchantment level-up requirements no longer depend on the durability of the item
+- Enchantment level-ups earned through use have to be bought at an enchanting table
+  - You get a notification when an item is ready to be leveled up and the tooltip also shows the level-up
+  - Items keep gaining progress while level-ups are pending
+- Killing hostile mobs progresses enchantments on armor and weapons, and killing animals progresses enchantments on Farmer's Delight knives
