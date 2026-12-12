@@ -2,7 +2,7 @@
 mod.id = "simple_smithing_overhaul"
 mod.name = "Simple Smithing Overhaul"
 mod.group = "me.pajic"
-mod.version = "2.11.0"
+mod.version = "2.11.1"
 mod.description = "Portable item repair, enchantment upgrading, anvil improvements and more"
 mod.authors = "pajic"
 mod.contributors = "Lufurrius, Moonkey"
@@ -83,10 +83,11 @@ optional.modestmagic = "1.4.1-26.1.2"
 runtime.sodium = "0.9.2+mc26.1.2"
 
 [fabric."26.1"]
+breaks.penchant = "<0.6.3"
 mod.mc_compat = "~26.1"
 required.fabric-api = "0.155.3+26.1.2"
 required.fzzy_config = "0.7.7+26.1"
-optional.penchant = "0.6.1+mc26.1.2"
+optional.penchant = "0.6.3+mc26.1.2"
 runtime.modmenu = "18.0.0"
 
 [neoforge."26.1"]
@@ -106,10 +107,11 @@ optional.modestmagic = "1.4.1-26.1.2"
 runtime.sodium = "0.9.2+mc26.2"
 
 [fabric."26.2"]
+breaks.penchant = "<0.6.3"
 mod.mc_compat = "~26.2"
 required.fabric-api = "0.160.0+26.2"
 required.fzzy_config = "0.7.7+26.2"
-optional.penchant = "0.5.5+mc26.2"
+optional.penchant = "0.6.3+mc26.2"
 runtime.modmenu = "20.0.1"
 
 [neoforge."26.2"]
@@ -129,10 +131,11 @@ optional.modestmagic = "1.4.1-26.1.2"
 runtime.sodium = "0.9.2+mc26.3"
 
 [fabric."26.3"]
+breaks.penchant = "<0.6.3"
 mod.mc_compat = "~26.3"
 required.fabric-api = "0.161.0+26.3"
 required.fzzy_config = "0.7.7+fix3+26.3"
-optional.penchant = "0.6.1+mc26.3"
+optional.penchant = "0.6.3+mc26.3"
 runtime.modmenu = "21.0.0"
 
 [neoforge."26.3"]
@@ -152,9 +155,10 @@ optional.taxfreelevels = "1.5.4"
 optional.modestmagic = "1.4.1-26.1.2"
 
 [fabric."26.4"]
+breaks.penchant = "<0.6.3"
 mod.mc_compat = "~26.4"
 dep.enchantmentdisabler.coords = "maven.modrinth:enchantment-disabler:$version+26.3-$loader"
 required.fabric-api = "0.169.0+26.4"
 required.fzzy_config = "0.7.7+26.4"
-optional.penchant = "0.6.2+mc26.4"
+optional.penchant = "0.6.3+mc26.4"
 runtime.modmenu = "22.0.0-beta.1"

@@ -3,7 +3,6 @@ package me.pajic.simple_smithing_overhaul.mixin.compat.penchant;
 //? fabric && >=26.1 {
 
 import archives.tater.penchant.component.EnchantmentProgress;
-import archives.tater.penchant.registry.PenchantEnchantmentTags;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -22,6 +21,8 @@ import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
+import java.util.Set;
+
 @IfModLoaded("penchant")
 @Mixin(EnchantmentProgress.class)
 public class EnchantmentProgressMixin {
@@ -30,39 +31,31 @@ public class EnchantmentProgressMixin {
 			method = "updateEnchantmentsForStack",
 			at = @At(
 					value = "INVOKE",
-					target = "Larchives/tater/penchant/component/EnchantmentProgress;updateEnchantments(Larchives/tater/penchant/component/EnchantmentProgress$Mutable;Lnet/minecraft/world/item/enchantment/ItemEnchantments$Mutable;Lnet/minecraft/core/component/DataComponentGetter;)Z"
+					target = "Larchives/tater/penchant/component/EnchantmentProgress;updateEnchantments(Larchives/tater/penchant/component/EnchantmentProgress$Mutable;Lnet/minecraft/world/item/enchantment/ItemEnchantments$Mutable;Lnet/minecraft/core/component/DataComponentGetter;)Ljava/util/Set;"
 			)
 	)
-	private static boolean triggerLevelUp(
+	private static Set<Holder<Enchantment>> triggerLevelUps(
 			EnchantmentProgress.Mutable progress,
 			ItemEnchantments.Mutable enchantments,
 			DataComponentGetter components,
-			Operation<Boolean> original,
-            @Local(argsOnly = true) @Nullable LivingEntity user
+			Operation<Set<Holder<Enchantment>>> original,
+			@Local(argsOnly = true) @Nullable LivingEntity user
 	) {
-		boolean changed = original.call(progress, enchantments, components);
-		if (changed && user instanceof ServerPlayer player) ModCriteria.ENCHANTMENT_LEVEL_UP.trigger(player);
+		Set<Holder<Enchantment>> changed = original.call(progress, enchantments, components);
+		if (!changed.isEmpty() && user instanceof ServerPlayer player) ModCriteria.ENCHANTMENT_LEVEL_UP.trigger(player);
 		return changed;
 	}
 
 	@WrapMethod(method = "updateEnchantments")
-	private static boolean holdLevelUps(
+	private static Set<Holder<Enchantment>> holdLevelUps(
 			EnchantmentProgress.Mutable progress,
 			ItemEnchantments.Mutable enchantments,
 			DataComponentGetter components,
-			Operation<Boolean> original
+			Operation<Set<Holder<Enchantment>>> original
 	) {
 		if (!PenchantLevelUps.isEnabled()) return original.call(progress, enchantments, components);
-		for (Holder<Enchantment> enchantment : enchantments.keySet()) {
-			if (enchantment.is(PenchantEnchantmentTags.NO_LEVELING)) continue;
-			int cap = PenchantLevelUps.getProgressCap(enchantment, enchantments.getLevel(enchantment), components);
-			if (cap == 0) {
-				progress.removeProgress(enchantment);
-			} else if (progress.getProgress(enchantment) > cap) {
-				progress.setProgress(enchantment, cap);
-			}
-		}
-		return false;
+		PenchantLevelUps.capProgress(progress, enchantments, components);
+		return Set.of();
 	}
 
 	@WrapMethod(method = "updateEnchantmentsForStack")
@@ -84,7 +77,7 @@ public class EnchantmentProgressMixin {
 			int pendingBefore = PenchantLevelUps.getPendingLevels(enchantment, level, oldProgress.getProgress(enchantment), stack);
 			int pendingAfter = PenchantLevelUps.getPendingLevels(enchantment, level, progress.getProgress(enchantment), stack);
 			if (pendingAfter > pendingBefore) {
-				PenchantLevelUps.notifyLevelUpReady(player, enchantment, level + pendingAfter);
+				PenchantLevelUps.notifyLevelUpReady(player, stack, enchantment, level + pendingAfter);
 			}
 		}
 	}

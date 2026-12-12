@@ -3,18 +3,20 @@ package me.pajic.simple_smithing_overhaul.compat.penchant;
 //? fabric && >=26.1 {
 
 import archives.tater.penchant.component.EnchantmentProgress;
+import archives.tater.penchant.network.EnchantmentLevelUpPayload;
 import archives.tater.penchant.registry.PenchantComponents;
 import archives.tater.penchant.registry.PenchantEnchantmentTags;
 import me.pajic.simple_smithing_overhaul.SSO;
 import me.pajic.simple_smithing_overhaul.util.CompatFlags;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentGetter;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 public class PenchantLevelUps {
 
@@ -52,6 +54,19 @@ public class PenchantLevelUps {
 		return (int) Math.min(cap, Integer.MAX_VALUE);
 	}
 
+	public static void capProgress(EnchantmentProgress.Mutable progress, ItemEnchantments.Mutable enchantments, DataComponentGetter components) {
+		for (Holder<Enchantment> enchantment : enchantments.keySet()) {
+			if (enchantment.is(PenchantEnchantmentTags.NO_LEVELING)) continue;
+			int cap = getProgressCap(enchantment, enchantments.getLevel(enchantment), components);
+			if (cap == 0) progress.removeProgress(enchantment);
+			else if (progress.getProgress(enchantment) > cap) progress.setProgress(enchantment, cap);
+		}
+	}
+
+	public static boolean isPending(ItemStack stack, Holder<Enchantment> enchantment, int level) {
+		return stack.getEnchantments().getLevel(enchantment) < level;
+	}
+
 	public static void levelUp(ItemStack stack, Holder<Enchantment> enchantment) {
 		int level = stack.getEnchantments().getLevel(enchantment);
 		int newLevel = level + 1;
@@ -65,11 +80,8 @@ public class PenchantLevelUps {
 		stack.set(PenchantComponents.ENCHANTMENT_PROGRESS, progress.isEmpty() ? null : progress.toImmutable());
 	}
 
-	public static void notifyLevelUpReady(ServerPlayer player, Holder<Enchantment> enchantment, int level) {
-		player.sendOverlayMessage(Component.translatable(
-				"message.simple_smithing_overhaul.penchant_level_up_ready",
-				Enchantment.getFullname(enchantment, level)
-		));
+	public static void notifyLevelUpReady(ServerPlayer player, ItemStack stack, Holder<Enchantment> enchantment, int level) {
+		ServerPlayNetworking.send(player, new EnchantmentLevelUpPayload(stack.copy(), enchantment, level));
 		player.level().playSound(
 				null,
 				player.getX(),

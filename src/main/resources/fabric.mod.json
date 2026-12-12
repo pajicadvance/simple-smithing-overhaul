@@ -27,5 +27,6 @@
   ],
   "accessWidener": "${ct}",
   "depends": {},
+  "breaks": {},
   "suggests": {}
 }

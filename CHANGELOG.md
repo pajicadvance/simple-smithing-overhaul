@@ -1,1 +1,1 @@
-- Updated Penchant mod integration with new features and rebalancing, see the mod description for details.
+- Update for Penchant 0.6.3, older Penchant versions are no longer supported.

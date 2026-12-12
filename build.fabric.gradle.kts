@@ -77,6 +77,11 @@ val runtimeDeps = project.ext.properties
         version = v.toString()
     ) }.sortedBy { it.key }
 
+val breaksDeps = project.ext.properties
+    .filterKeys { it.startsWith("breaks.") }
+    .map { (k, v) -> k.substringAfter('.') to v.toString() }
+    .sortedBy { it.first }
+
 fun jsonObject(entries: List<Pair<String, String>>): String =
     if (entries.isEmpty()) "{}"
     else entries.joinToString(",\n    ", "{\n    ", "\n  }") { (k, v) -> "\"$k\": \"$v\"" }
@@ -157,6 +162,7 @@ tasks {
         val ct = "aw/${sc.current.project.substringBefore('-')}.ct"
         val mixinJava = "JAVA_${requiredJava.majorVersion}"
         val depends = fabricDepends
+        val breaks = jsonObject(breaksDeps)
 
         val props = buildMap {
             register("id", "mod.id")
@@ -175,12 +181,14 @@ tasks {
             inputs.property("ct", ct)
             put("ct", ct)
             inputs.property("depends", depends)
+            inputs.property("breaks", breaks)
         }
 
         filesMatching("fabric.mod.json") { expand(props) }
         filesMatching("fabric.mod.json") {
             filter { line -> line
                 .replace("\"depends\": {}", "\"depends\": $depends")
+                .replace("\"breaks\": {}", "\"breaks\": $breaks")
             }
         }
 

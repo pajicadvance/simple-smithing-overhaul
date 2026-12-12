@@ -229,7 +229,7 @@
   "advancements.smithing.one_step_at_a_time.description": "Find an Enchantment Upgrade Smithing Template in an End City and use it to upgrade an item in the smithing table",
   "advancements.smithing.one_step_at_a_time.penchant.title": "Practice Makes Perfect",
   "advancements.smithing.one_step_at_a_time.penchant.description": "Level up an enchantment by using the enchanted item",
-  "message.simple_smithing_overhaul.penchant_level_up_ready": "%s is ready at an enchanting table",
+  "message.simple_smithing_overhaul.penchant_level_up_ready": "%s %s is ready at an enchanting table",
   "tooltip.simple_smithing_overhaul.penchant_level_up_ready": "%s ready",
   "widget.simple_smithing_overhaul.penchant_level_up": "→%s",
   "widget.simple_smithing_overhaul.penchant_level_up.tooltip": "Level up to %s",
